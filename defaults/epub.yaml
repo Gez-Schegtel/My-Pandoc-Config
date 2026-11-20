@@ -1,0 +1,30 @@
+# ==============================================================================
+# epub.yaml — Archivo de "defaults" de pandoc: mi estilo para los EPUB
+#
+# CÓMO SE USA
+#   pandoc -d epub nota.md -o nota.epub
+#   (o desde md2pdf: md2pdf --epub nota.md / md2pdf --all nota.md)
+# ==============================================================================
+
+from: markdown+hard_line_breaks
+to: epub3
+
+toc: true
+toc-depth: 3
+number-sections: true
+split-level: 1
+
+highlight-style: tango
+
+html-math-method:
+  method: mathml
+
+css:
+  - ${.}/estilo-epub.css
+
+metadata-files:
+  - ${.}/metadatos.yaml
+
+filters:
+  - ${.}/../filters/tablas-listas.lua
+  - ${.}/../filters/tablas-matriz.lua

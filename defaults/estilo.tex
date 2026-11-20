@@ -131,14 +131,20 @@
 
 
 % ------------------------------------------------------------------------------
-% 2) Tablas con más aire entre filas
+% 2) Tablas con más aire entre filas (y sombreado en matrices 2x2)
 %
 %    \arraystretch multiplica la altura de las filas (el valor por defecto es
 %    1; acá 1,5). Se aplica solo dentro de las tablas ("longtable", que es lo
 %    que genera pandoc). Si se pusiera global, también ensancharía las líneas
 %    de autor y fecha del título.
+%    colortbl permite sombrear encabezados en tablas marcadas con
+%    <!-- matriz-2x2 --> o <!-- cuadricula --> (filtro tablas-matriz.lua),
+%    y longtable/booktabs/calc aseguran tablas marcadas con <!-- valign=... -->
+%    incluso si son la única tabla del documento.
 % ------------------------------------------------------------------------------
-\AddToHook{env/longtable/begin}{\renewcommand{\arraystretch}{1.5}}
+\usepackage{longtable,booktabs,calc,colortbl}
+\newif\ifasitablamatriz
+\AddToHook{env/longtable/begin}{\ifasitablamatriz\else\renewcommand{\arraystretch}{1.5}\fi}
 
 
 % ------------------------------------------------------------------------------
@@ -164,7 +170,8 @@
   \begin{minipage}[t]{\dimexpr\linewidth-24pt\relax}%
   \setlength{\parskip}{0.5em}}%
   {\par\end{minipage}\end{lrbox}%
-  \par\noindent\hbox{%
+  \par{\setlength{\parfillskip}{0pt plus 1fil}%
+  \noindent\hbox{%
     {\color{barcolor}\vrule width 2.5pt
       height \dimexpr\ht\cuadrobox+6pt\relax
       depth \dimexpr\dp\cuadrobox+6pt\relax}%
@@ -172,8 +179,8 @@
      \colorbox{fondocolor}{\vrule width 0pt
       height \dimexpr\ht\cuadrobox+6pt\relax
       depth \dimexpr\dp\cuadrobox+6pt\relax
-      \hskip 10pt\usebox{\cuadrobox}\hskip 10pt}}}%
-  \par\addvspace{10pt}}
+      \hskip 10pt\usebox{\cuadrobox}\hskip 10pt}}}\par}%
+  \addvspace{10pt}}
 
 
 % ------------------------------------------------------------------------------
@@ -272,7 +279,8 @@
 
 
 % ------------------------------------------------------------------------------
-% 6) \needspace{altura}: evitar títulos solos al pie de la página
+% 6) \needspace{altura}: evitar títulos solos al pie de la página y arreglo
+%    de \paragraph* / \subparagraph* en la plantilla por defecto de Pandoc
 %
 %    Uso: en el .md, en una línea suelta justo antes de un título:
 %        \needspace{5cm}
@@ -280,11 +288,28 @@
 %    para que un título no quede abandonado al final con su texto en la página
 %    de abajo. Es la definición del paquete "needspace", copiada acá para no
 %    tener que cargar otro paquete. \providecommand la define solo si no existe.
+%
+%    Además, la plantilla LaTeX de Pandoc (con block-headings activo) redefine
+%    \paragraph y \subparagraph como \renewcommand{\paragraph}[1]{\oldparagraph{#1}\mbox{}}
+%    sin usar \@ifstar. Eso provoca que un título de nivel 4 o 5 sin numerar
+%    ("#### Título {-}" -> \paragraph*{Título}) tome el "*" como argumento #1 y
+%    ejecute \oldparagraph{*}, imprimiendo "0.0.0.1. *" en el cuerpo y en el
+%    Índice (TOC). Aquí se corrige usando \@ifstar para preservar la variante "*".
 % ------------------------------------------------------------------------------
 \makeatletter
 \providecommand{\needspace}[1]{\begingroup\setlength{\dimen@}{#1}%
   \vskip\z@\@plus\dimen@\penalty-100\vskip\z@\@plus-\dimen@
   \vskip\dimen@\penalty9999\vskip-\dimen@\vskip\z@skip\endgroup}
+\ifdefined\oldparagraph
+  \renewcommand{\paragraph}{\@ifstar{\@asiparagraphstar}{\@asiparagraph}}
+  \newcommand{\@asiparagraph}[1]{\oldparagraph{#1}\mbox{}}
+  \newcommand{\@asiparagraphstar}[1]{\oldparagraph*{#1}\mbox{}}
+\fi
+\ifdefined\oldsubparagraph
+  \renewcommand{\subparagraph}{\@ifstar{\@asisubparagraphstar}{\@asisubparagraph}}
+  \newcommand{\@asisubparagraph}[1]{\oldsubparagraph{#1}\mbox{}}
+  \newcommand{\@asisubparagraphstar}[1]{\oldsubparagraph*{#1}\mbox{}}
+\fi
 \makeatother
 
 

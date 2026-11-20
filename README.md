@@ -1,20 +1,28 @@
 # Pandoc config
 
-Mi configuración de [pandoc](https://pandoc.org) para convertir apuntes en Markdown a PDF con un estilo propio y siempre el mismo. Se guarda y se usa en un solo lugar, así cada nota solo necesita su título, autor y fecha.
+Mi configuración de [pandoc](https://pandoc.org) para convertir apuntes en Markdown a PDF (y opcionalmente a EPUB3) con un estilo propio y siempre el mismo. Se guarda y se usa en un solo lugar, así cada nota solo necesita su título, autor y fecha.
 
 ```bash
 pandoc -d estilo nota.md -o nota.pdf
+pandoc -d epub   nota.md -o nota.epub
 ```
 
 ## Qué consigue
 
 - **Una sola configuración para todas las notas.** Cada `.md` lleva únicamente su cabecera (`title`, `subtitle`, `author`, `date`). El aspecto vive acá.
+
 - **Emojis a color** y símbolos (✅ ⚠️ α →), con la letra Latin Modern Roman o con la que pida cada nota.
+
 - **Cuadros** celestes con barra azul para las citas (`>`): ideales para "Idea clave", "Ojo", "Para el examen".
-- **Listas y tablas con más aire** que el pandoc por defecto.
+
+- **Listas y tablas con más aire** que el pandoc por defecto, listas con viñetas (`•`) dentro de celdas de tablas, matrices 2×2 de 4 cuadrantes (`<!-- matriz-2x2 -->`), tablas cuadriculadas multipágina (`<!-- cuadricula -->`) y alineación vertical (`<!-- valign=middle -->`).
+
 - **Código que no se sale de la hoja:** las líneas largas se cortan y la continuación empieza con una flechita (↪).
+
 - **URLs, hashes y rutas largas** en tablas o párrafos también se cortan en vez de salirse de la hoja.
+
 - **Fórmulas largas que no se salen de la hoja:** las que no entran se parten solas en filas.
+
 - **Una nota puede cambiar los valores del documento** (márgenes, letra, interlineado...) desde su propia cabecera, sin tocar la configuración.
 
 ## Contenido del repositorio
@@ -22,18 +30,22 @@ pandoc -d estilo nota.md -o nota.pdf
 ```
 pandoc/                      (esta carpeta es ~/.local/share/pandoc)
 ├── defaults/
-│   ├── estilo.yaml          opciones de pandoc; es el único que se nombra al compilar
+│   ├── estilo.yaml          opciones de pandoc para PDF (-d estilo)
+│   ├── epub.yaml            opciones de pandoc para EPUB3 (-d epub)
 │   ├── metadatos.yaml       valores por defecto que una nota puede cambiar: idioma, márgenes, letra...
-│   └── estilo.tex           aspecto en LaTeX: fuentes, emojis, listas, tablas, cuadros, código
+│   ├── estilo.tex           aspecto en LaTeX: fuentes, emojis, listas, tablas, cuadros, código
+│   └── estilo-epub.css      aspecto en lectores EPUB: tipografía, cuadros y tablas
 ├── filters/
 │   ├── preambulo.lua        filtro de pandoc: carga estilo.tex, respeta el header-includes y la letra de la nota
 │   ├── cortar-formulas.lua  filtro de pandoc: parte en filas las fórmulas que no entran en la hoja
-│   └── centrar-imagenes.lua filtro de pandoc: centra las imágenes sueltas (o las alinea a un costado)
+│   ├── centrar-imagenes.lua filtro de pandoc: centra las imágenes sueltas (o las alinea a un costado)
+│   ├── tablas-listas.lua    filtro de pandoc: convierte viñetas "•" dentro de celdas en listas nativas
+│   └── tablas-matriz.lua    filtro de pandoc: matrices 2x2, cuadrículas multipágina y alineación vertical
 ├── examples/
 │   ├── example_1.md / .pdf  ejemplo básico: todo lo que cubre el estilo
 │   ├── example_2.md / .pdf  tablas y casos que pueden salirse de la hoja
 │   ├── example_3.md / .pdf  apunte real y largo (más de 90 páginas): índice, fórmulas, saltos de página
-│   └── example_4.md / .pdf  prueba completa: ejercita cada sección del estilo y los tres filtros
+│   └── example_4.md / .pdf  prueba completa: ejercita cada sección del estilo y los filtros
 └── README.md
 ```
 
@@ -75,6 +87,7 @@ pandoc --version | grep -i "user data"
 Tiene que mostrar `/home/<usuario>/.local/share/pandoc`. Si muestra otra:
 
 - `~/.pandoc` (la carpeta vieja): pandoc la usa solo cuando `~/.local/share/pandoc` no existe, así que el repositorio no quedó en su lugar.
+
 - Otra ruta terminada en `/pandoc`: la variable `XDG_DATA_HOME` está definida y pandoc busca en `$XDG_DATA_HOME/pandoc`. Hay que poner el repositorio ahí o quitar esa variable.
 
 ### 3. Probar
@@ -177,6 +190,18 @@ Todo bloque de cita de Markdown se dibuja como un cuadro celeste con barra azul:
 
 Esto vale para **todas** las citas: no se puede tener a la vez una cita común y un cuadro.
 
+### Tablas: listas en celdas, matrices 2×2, cuadrículas y alineación vertical
+
+- **Listas dentro de celdas (`tablas-listas.lua`):** en tablas Markdown de una línea por fila, las viñetas Unicode (`•`, `●`, `○`, `◦`, `▪`) dentro de una celda se convierten automáticamente en listas verticales nativas (`itemize` en LaTeX y `<ul><li>` en EPUB).
+
+- **Matrices 2×2, cuadrículas y alineación vertical (`tablas-matriz.lua`):** colocando un comentario HTML invisible justo antes de una tabla Markdown GFM:
+
+  - `<!-- matriz-2x2 -->`: tabla de 2 columnas × 4 filas donde las filas 1 y 3 son títulos de cuadrantes sombreados y las filas 2 y 4 su contenido, con bordes completos.
+
+  - `<!-- cuadricula -->`: tabla con bordes completos en todas las celdas, encabezado sombreado con repetición automática si pasa a la página siguiente (`longtable`) y anchos de columna proporcionados al contenido.
+
+  - `<!-- valign=middle -->` (o `top` / `bottom`, y `hvalign=...` para el encabezado): controla la alineación vertical de las celdas, tanto combinado con `matriz-2x2` / `cuadricula` (`<!-- matriz-2x2 valign=middle -->`) como en tablas `booktabs` comunes (`<!-- valign=middle -->`).
+
 ### Títulos de nivel 4 y 5
 
 Los títulos con cuatro o cinco numerales (`####` y `#####`) salen en una línea propia, con el texto en la línea de abajo. LaTeX, por defecto, los pega al párrafo que sigue ("Título    Texto..."); `metadatos.yaml` lo evita con `block-headings: true`. Para una nota que los quiera pegados al texto, alcanza con poner `block-headings: false` en su cabecera.
@@ -212,9 +237,11 @@ pandoc -d estilo nota.md -s -t latex -o nota.tex
 
 | Archivo | Qué contiene | Por qué va aparte |
 |:--|:--|:--|
-| `estilo.yaml` | Opciones de pandoc: motor, estilo del código, `metadatos.yaml` y los filtros. | Es el que se nombra al compilar. |
+| `estilo.yaml` | Opciones de pandoc para PDF: motor, estilo del código, `metadatos.yaml` y los filtros. | Es el que se nombra al compilar PDF (`-d estilo`). |
+| `epub.yaml` | Opciones de pandoc para EPUB3: índice, MathML, `estilo-epub.css`, `metadatos.yaml` y los filtros de tablas. | Es el que se nombra al compilar EPUB (`-d epub`). |
 | `metadatos.yaml` | Valores por defecto del documento: idioma, márgenes, letra, interlineado, enlaces, imágenes. | Una nota puede pisarlos desde su cabecera. Si estuvieran dentro de `estilo.yaml` (bajo `metadata:` o `variables:`), ganarían ellos y la nota no podría cambiarlos. |
 | `estilo.tex` | Código LaTeX: fuentes, emojis, cuadros, listas, tablas, código, imágenes. | Es otro lenguaje; mezclarlo en un YAML lo haría ilegible. |
+| `estilo-epub.css` | Hoja de estilos CSS para lectores EPUB. | Define el aspecto equivalente en HTML/EPUB3. |
 | `filters/*.lua` | Código Lua que pandoc ejecuta mientras convierte. | Pandoc solo los carga como archivos. |
 
 Así se conectan al compilar:
@@ -226,7 +253,9 @@ pandoc -d estilo nota.md -o nota.pdf
                          └─ filters/
                               ├─ preambulo.lua ──► estilo.tex + lo de la nota
                               ├─ cortar-formulas.lua
-                              └─ centrar-imagenes.lua
+                              ├─ centrar-imagenes.lua
+                              ├─ tablas-listas.lua
+                              └─ tablas-matriz.lua
 ```
 
 `estilo.yaml` los conecta con `${.}`, que significa "la carpeta donde está este archivo". Por eso se puede mover la carpeta entera a cualquier lugar.
@@ -266,11 +295,11 @@ metadatos.yaml  <  cabecera de la nota  <  opción -M del comando
 |:--|:--|
 | 0 | Letra principal (Latin Modern Roman, o la del `mainfont` de la nota) y sin serifa (Latin Modern Sans, o la del `sansfont` de la nota) con respaldo: Noto Color Emoji (emojis) y DejaVu Sans (símbolos). Letra del código (Latin Modern Mono, o la del `monofont` de la nota) con respaldo de DejaVu Sans Mono y Noto Color Emoji. |
 | 1 | Más separación entre los ítems de las listas (y un poco más entre los subítems, con aire antes y después de cada sublista), la misma con o sin líneas en blanco entre los ítems (usa `enumitem`). |
-| 2 | Más altura en las filas de las tablas. |
+| 2 | Más altura en las filas de las tablas y soporte de sombreado para matrices y cuadrículas (`colortbl`). |
 | 3 | Las citas pasan a ser cuadros celestes con barra azul. |
 | 4 | Las líneas largas de código se cortan con una flechita (↪). |
 | 5 | Las palabras de 20 caracteres o más sin espacios se cortan entre letras si no entran. |
-| 6 | Define `\needspace`. |
+| 6 | Define `\needspace` y corrige `\paragraph*` / `\subparagraph*` para que los títulos de nivel 4 y 5 sin numerar (`#### Título {-}`) no impriman `0.0.0.1. *` en el índice ni en el texto. |
 | 7 | Ancho máximo de las imágenes (`ancho-imagenes`). |
 | 8 | Las figuras con epígrafe quedan donde están en el Markdown, sin moverse. |
 | 9 | Los epígrafes de las figuras salen sin "Figura N:", solo con el texto. Una nota puede volver a numerarlas con `header-includes: \captionsetup[figure]{labelformat=simple}`. |
@@ -282,10 +311,15 @@ Cada sección está explicada con más detalle en los comentarios del propio arc
 Pandoc no corta una fórmula en bloque (`$$ ... $$`) que es más ancha que la hoja: se sale por la derecha. El filtro `filters/cortar-formulas.lua` lo resuelve solo, en todas las notas:
 
 - Estima el ancho de cada fórmula en bloque. Si entra en la hoja, no la toca (ni las fórmulas en línea).
+
 - Si no entra, la parte en filas cortando en los signos `+` y `-`: el numerador y el denominador de una fracción, o la derecha de la ecuación si no tiene fracción. Un numerador del tipo `\left(A\right) \left(B\right)` se corta dentro del último paréntesis.
+
 - Si la misma fracción está escrita dos veces seguidas (`a = F = F`), deja una sola.
+
 - Una parte que ya trae `\\` o `\begin` (cortada a mano) no se toca.
+
 - Lee el tamaño de letra y los márgenes de la cabecera de la nota (`fontsize`, `geometry: margin=...`, `papersize`), así que se adapta si los cambiás.
+
 - Si una fórmula sigue sin entrar (por ejemplo, un solo término larguísimo), avisa por pantalla.
 
 Para ver qué fórmulas corta y con qué ancho: `CORTAR_FORMULAS_DEBUG=1 pandoc -d estilo nota.md -o nota.pdf`. Para apagarlo, comentar (con `#`) solo la línea de `cortar-formulas.lua` en el bloque `filters:` de `estilo.yaml`; la de `preambulo.lua` tiene que quedar, porque sin ella no se carga el estilo. Los umbrales están al principio del filtro.

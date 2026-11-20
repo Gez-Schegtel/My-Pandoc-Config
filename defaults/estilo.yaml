@@ -85,8 +85,12 @@ metadata-files:
 #                        (o las alinea a un costado con {.izquierda} o {.derecha}).
 #   tablas-listas.lua    convierte viñetas dentro de celdas de tablas en
 #                        listas nativas (itemize en LaTeX, ul/li en HTML).
+#   tablas-matriz.lua    matrices 2x2 (<!-- matriz-2x2 -->), tablas con
+#                        cuadrícula completa multipágina (<!-- cuadricula -->)
+#                        y alineación vertical (<!-- valign=middle -->).
 filters:
   - ${.}/../filters/preambulo.lua
   - ${.}/../filters/cortar-formulas.lua
   - ${.}/../filters/centrar-imagenes.lua
   - ${.}/../filters/tablas-listas.lua
+  - ${.}/../filters/tablas-matriz.lua
