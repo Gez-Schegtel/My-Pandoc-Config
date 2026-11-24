@@ -20,10 +20,12 @@
 %       pandoc -d estilo nota.md -s -t latex -o nota.tex
 %
 % REQUISITOS (Debian/Ubuntu)
-%   sudo apt install pandoc texlive-luatex texlive-latex-recommended \
-%        texlive-latex-extra texlive-fonts-recommended lmodern \
+%   sudo apt install pandoc texlive-luatex texlive-lang-spanish \
+%        texlive-latex-recommended texlive-latex-extra \
+%        texlive-fonts-recommended lmodern \
 %        fonts-noto-color-emoji fonts-dejavu-core fonts-dejavu-mono
-%   - texlive-luatex:         el motor lualatex (secciones 0 y 5 lo necesitan).
+%   - texlive-luatex:         el motor lualatex y luaotfload (secciones 0 y 5).
+%   - texlive-lang-spanish:   idioma español para babel (lang: es en metadatos.yaml).
 %   - texlive-latex-extra:    trae fvextra (sección 4) y enumitem (sección 1).
 %   - fonts-noto-color-emoji: los emojis a color (sección 0).
 %   - fonts-dejavu-core:      respaldo de símbolos en el texto (sección 0).

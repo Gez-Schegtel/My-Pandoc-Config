@@ -56,15 +56,17 @@ La carpeta `defaults/` tiene que llamarse así: es el nombre que pandoc busca. L
 ### 1. Instalar las dependencias (Debian/Ubuntu)
 
 ```bash
-sudo apt install pandoc texlive-luatex texlive-latex-recommended \
-     texlive-latex-extra texlive-fonts-recommended lmodern \
+sudo apt install pandoc texlive-luatex texlive-lang-spanish \
+     texlive-latex-recommended texlive-latex-extra \
+     texlive-fonts-recommended lmodern \
      fonts-noto-color-emoji fonts-dejavu-core fonts-dejavu-mono
 ```
 
 | Paquete | Para qué |
 |:--|:--|
 | `pandoc` | El conversor. |
-| `texlive-luatex` | El motor `lualatex` que genera el PDF. Hace falta para los emojis y el corte de palabras largas. |
+| `texlive-luatex` | El motor `lualatex` y `luaotfload` que generan el PDF. Hace falta para los emojis, las fuentes OpenType y el corte de palabras largas. |
+| `texlive-lang-spanish` | Soporte de español para `babel` (`lang: es` en `metadatos.yaml`, separación de sílabas y títulos en castellano). |
 | `texlive-latex-recommended`, `texlive-fonts-recommended`, `lmodern` | Tablas, bloques de código y la letra base. Sin ellos pandoc no genera el PDF. |
 | `texlive-latex-extra` | Trae `fvextra`, que corta las líneas largas de código, y `enumitem`, que iguala la separación de todas las listas. |
 | `fonts-noto-color-emoji` | Los emojis a color. |
@@ -362,7 +364,8 @@ En `examples/` hay cuatro notas con su PDF ya generado, para ver el resultado si
 |:--|:--|
 | `estilo.yaml: ... does not exist` | Pandoc no encuentra el archivo. Revisá que los archivos estén en `~/.local/share/pandoc/defaults/` y que la carpeta de datos sea esa (`pandoc --version \| grep -i "user data"`). Si muestra otra, ver el paso 2 de la instalación. |
 | `File 'fvextra.sty' not found` o `File 'enumitem.sty' not found` | Falta un paquete: `sudo apt install texlive-latex-extra`. |
-| `lualatex not found. Please select a different --pdf-engine...` | Falta el motor: `sudo apt install texlive-luatex`. |
+| `lualatex not found` o `module 'luaotfload-main' not found` | Falta el motor o el soporte de fuentes de LuaLaTeX: `sudo apt install texlive-luatex`. |
+| `Package babel Error: Unknown option 'spanish'` | Falta el paquete de español para `babel` (`lang: es`): `sudo apt install texlive-lang-spanish`. |
 | Los emojis salen en blanco, en negro o no salen | Falta la fuente: `sudo apt install fonts-noto-color-emoji`. Si la nota tiene `mainfont`, puede ser que esa letra traiga sus propios emojis en blanco y negro. |
 | `The font "X" cannot be found` | La letra del `mainfont`, del `sansfont` o del `monofont` no está instalada o el nombre no coincide: comparalo con `fc-list \| grep -i "X"`. |
 | `[preambulo] no encontré .../estilo.tex` | `defaults/` y `filters/` tienen que estar uno al lado del otro. |
