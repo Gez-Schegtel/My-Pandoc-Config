@@ -28,7 +28,7 @@
 --               <!-- cuadricula hvalign=middle -->
 --               <!-- matriz-2x2 valign=middle -->
 --
---   Debe cargarse DESPUÉS de tablas-listas.lua en pdf.yaml y epub.yaml para que
+--   Debe cargarse DESPUÉS de tablas-listas.lua en estilo.yaml y epub.yaml para que
 --   las viñetas "•" ya estén convertidas en listas nativas.
 -- ==============================================================================
 
@@ -274,7 +274,12 @@ local function render_cell_top_minipage(cell, col_spec, is_header)
 end
 
 local function render_cell_native(cell, col_spec, row_valign, col_valign, width, is_first, is_header)
-  local tex = pandoc.write(pandoc.Pandoc(cell.contents), 'latex')
+  -- En columnas m{}/b{} con \arraybackslash, "\\" corta la fila de la tabla;
+  -- convertir LineBreak a \newline antes de escribir LaTeX evita ese corte.
+  local safe_blocks = pandoc.walk_block(pandoc.Div(cell.contents), {
+    LineBreak = function() return pandoc.RawInline('latex', '\\newline ') end,
+  }).content
+  local tex = pandoc.write(pandoc.Pandoc(safe_blocks), 'latex')
   tex = tex:gsub('^%s+', ''):gsub('%s+$', '')
   tex = format_cell_lists(tex, row_valign ~= 'p')
   local use_multicol = (row_valign ~= col_valign)

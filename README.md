@@ -15,7 +15,7 @@ pandoc -d epub   nota.md -o nota.epub
 
 - **Cuadros** celestes con barra azul para las citas (`>`): ideales para "Idea clave", "Ojo", "Para el examen".
 
-- **Listas y tablas con más aire** que el pandoc por defecto, listas con viñetas (`•`) dentro de celdas de tablas, matrices 2×2 de 4 cuadrantes (`<!-- matriz-2x2 -->`), tablas cuadriculadas multipágina (`<!-- cuadricula -->`) y alineación vertical (`<!-- valign=middle -->`).
+- **Listas y tablas con más aire** que el pandoc por defecto, listas dentro de celdas de tablas (viñetas `•`, `- `, `* ` o numeradas `1.` separadas con `<br>` o `\newline`), matrices 2×2 de 4 cuadrantes (`<!-- matriz-2x2 -->`), tablas cuadriculadas multipágina (`<!-- cuadricula -->`) y alineación vertical (`<!-- valign=middle -->`).
 
 - **Código que no se sale de la hoja:** las líneas largas se cortan y la continuación empieza con una flechita (↪).
 
@@ -39,13 +39,14 @@ pandoc/                      (esta carpeta es ~/.local/share/pandoc)
 │   ├── preambulo.lua        filtro de pandoc: carga estilo.tex, respeta el header-includes y la letra de la nota
 │   ├── cortar-formulas.lua  filtro de pandoc: parte en filas las fórmulas que no entran en la hoja
 │   ├── centrar-imagenes.lua filtro de pandoc: centra las imágenes sueltas (o las alinea a un costado)
-│   ├── tablas-listas.lua    filtro de pandoc: convierte viñetas "•" dentro de celdas en listas nativas
+│   ├── tablas-listas.lua    filtro de pandoc: convierte viñetas y listas dentro de celdas en listas nativas
 │   └── tablas-matriz.lua    filtro de pandoc: matrices 2x2, cuadrículas multipágina y alineación vertical
 ├── examples/
 │   ├── example_1.md / .pdf  ejemplo básico: todo lo que cubre el estilo
 │   ├── example_2.md / .pdf  tablas y casos que pueden salirse de la hoja
 │   ├── example_3.md / .pdf  apunte real y largo (más de 90 páginas): índice, fórmulas, saltos de página
-│   └── example_4.md / .pdf  prueba completa: ejercita cada sección del estilo y los filtros
+│   ├── example_4.md / .pdf  prueba completa: ejercita cada sección del estilo y los filtros
+│   └── example_5.md / .pdf  apunte real con listas dentro de tablas y estructura de TP
 └── README.md
 ```
 
@@ -194,7 +195,11 @@ Esto vale para **todas** las citas: no se puede tener a la vez una cita común y
 
 ### Tablas: listas en celdas, matrices 2×2, cuadrículas y alineación vertical
 
-- **Listas dentro de celdas (`tablas-listas.lua`):** en tablas Markdown de una línea por fila, las viñetas Unicode (`•`, `●`, `○`, `◦`, `▪`) dentro de una celda se convierten automáticamente en listas verticales nativas (`itemize` en LaTeX y `<ul><li>` en EPUB).
+- **Listas dentro de celdas (`tablas-listas.lua`):** en tablas Markdown de una línea por fila, convierte automáticamente en listas verticales nativas (`itemize`/`enumerate` en LaTeX y `<ul>`/`<ol>` en EPUB):
+  - viñetas Unicode (`•`, `●`, `○`, `◦`, `▪`, `▫`, `⁃`), separadas por espacios, `<br>` o `\newline`;
+  - viñetas Markdown (`- ítem` o `* ítem`, 2 o más ítems) separadas por `<br>` o `\newline`;
+  - listas numeradas secuenciales (`1. ítem`, `2. ítem` o `1)` / `2)`, 2 o más ítems) separadas por `<br>` o `\newline`.
+  También respeta saltos `<br>` en celdas sin lista para que no se peguen las palabras al compilar a PDF.
 
 - **Matrices 2×2, cuadrículas y alineación vertical (`tablas-matriz.lua`):** colocando un comentario HTML invisible justo antes de una tabla Markdown GFM:
 
@@ -299,7 +304,7 @@ metadatos.yaml  <  cabecera de la nota  <  opción -M del comando
 | 1 | Más separación entre los ítems de las listas (y un poco más entre los subítems, con aire antes y después de cada sublista), la misma con o sin líneas en blanco entre los ítems (usa `enumitem`). |
 | 2 | Más altura en las filas de las tablas y soporte de sombreado para matrices y cuadrículas (`colortbl`). |
 | 3 | Las citas pasan a ser cuadros celestes con barra azul. |
-| 4 | Las líneas largas de código se cortan con una flechita (↪). |
+| 4 | Las líneas largas de código se cortan con una flechita (↪) y el fondo gris de los bloques usa `fvextra` (`bgcolor=shadecolor`) en lugar de `snugshade` (`framed.sty`), evitando franjas grises vacías y avisos `Overfull \vbox` en los saltos de página. |
 | 5 | Las palabras de 20 caracteres o más sin espacios se cortan entre letras si no entran. |
 | 6 | Define `\needspace` y corrige `\paragraph*` / `\subparagraph*` para que los títulos de nivel 4 y 5 sin numerar (`#### Título {-}`) no impriman `0.0.0.1. *` en el índice ni en el texto. |
 | 7 | Ancho máximo de las imágenes (`ancho-imagenes`). |
@@ -349,7 +354,7 @@ for f in *.md; do pandoc -d estilo "$f" -o "${f%.md}.pdf"; done
 
 ## Ejemplos
 
-En `examples/` hay cuatro notas con su PDF ya generado, para ver el resultado sin compilar.
+En `examples/` hay cinco notas con su PDF ya generado, para ver el resultado sin compilar.
 
 | Ejemplo | Qué muestra |
 |:--|:--|
@@ -357,6 +362,7 @@ En `examples/` hay cuatro notas con su PDF ya generado, para ver el resultado si
 | `example_2` | Tablas con texto largo, muchas columnas, URLs y hashes sin espacios, y código en línea. Son los casos donde un PDF suele salirse de la hoja. |
 | `example_3` | Un apunte real y largo (más de 90 páginas), con índice, fórmulas, saltos de página, y márgenes, interlineado y letra propios en la cabecera (`mainfont: Libertinus Serif`: para compilarlo hay que tener esa letra instalada). Tarda más en compilar (unos 15 segundos, contra 4 de los otros). |
 | `example_4` | Prueba completa del estilo: recorre una por una las secciones 0 a 9 de `estilo.tex`, las opciones de `estilo.yaml` / `metadatos.yaml` y todos los casos de los tres filtros (`preambulo.lua`, `cortar-formulas.lua` y `centrar-imagenes.lua`). |
+| `example_5` | Apunte real con tablas con listas en celdas (`tablas-listas.lua`), fórmulas en línea y estructura `scrartcl` numerada. |
 
 ## Problemas frecuentes
 

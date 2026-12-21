@@ -201,12 +201,24 @@
 %    "Highlighting" (los que sí tienen, con colores). Este último solo existe
 %    si la nota tiene código con lenguaje, por eso se pregunta antes con
 %    \ifdefined.
+%    Además, cuando Pandoc define el entorno "Shaded" (el fondo gris de los
+%    bloques de código), por defecto usa snugshade de framed.sty, que suele
+%    partir mal al pie de la página (dejando una franja gris vacía arriba de
+%    la hoja siguiente y un aviso Overfull \vbox). Reemplazarlo por el fondo
+%    nativo de fvextra (bgcolor=shadecolor, bgcolorpadding=4pt) evita esos
+%    cortes rotos sin agregar ningún paquete extra.
 % ------------------------------------------------------------------------------
 \usepackage{fvextra}
 \fvset{breaklines, breakanywhere, breaknonspaceingroup}
 \RecustomVerbatimEnvironment{verbatim}{Verbatim}{}
 \ifdefined\Highlighting
-  \RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+  \ifdefined\Shaded
+    \renewenvironment{Shaded}{}{}
+    \RecustomVerbatimEnvironment{Highlighting}{Verbatim}{%
+      commandchars=\\\{\},bgcolor=shadecolor,bgcolorpadding=4pt}
+  \else
+    \RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+  \fi
 \fi
 
 
